@@ -1,5 +1,13 @@
 # Identity Lifecycle Management & Access Governance Lab
 
+[![CI](https://github.com/Sreenidhi15/iam-access-governance-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Sreenidhi15/iam-access-governance-lab/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Pester-60%20passing-2f7a4d)](tests/IAMLab.Tests.ps1)
+[![Controls](https://img.shields.io/badge/control%20tests-10-1f4f73)](compliance/control-matrix.md)
+[![ISO/IEC 27001:2022](https://img.shields.io/badge/ISO%2FIEC%2027001%3A2022-Annex%20A-1f4f73)](compliance/iso27001-statement-of-applicability.csv)
+[![NIST SP 800-53 r5](https://img.shields.io/badge/NIST%20SP%20800--53-r5-1f4f73)](compliance/control-matrix.md)
+[![SOC 2](https://img.shields.io/badge/SOC%202-CC6%20%7C%20CC7-1f4f73)](compliance/control-matrix.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6b7280)](LICENSE)
+
 An identity governance programme for a simulated enterprise: joiner/mover/leaver
 automation across Active Directory and Microsoft Entra ID, ten automated control
 tests mapped to **ISO/IEC 27001:2022**, **NIST SP 800-53 r5** and **SOC 2**, and

@@ -1,0 +1,763 @@
+﻿[
+    {
+        "FindingId":  "FND-559EDC21",
+        "Category":  "RiskAcceptanceExpired",
+        "Severity":  "High",
+        "SamAccountName":  "adm-kjensen",
+        "DisplayName":  "Karl Jensen (Admin)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Risk acceptance SODEX-003 for SOD-005 expired 17 days ago and has not been renewed",
+        "Evidence":  {
+                         "acceptedBy":  "rmenon",
+                         "daysExpired":  17,
+                         "expiresOn":  "2026-03-14",
+                         "exceptionId":  "SODEX-003",
+                         "residualRisk":  "Medium",
+                         "compensatingControl":  "Same monitoring as SODEX-002.",
+                         "acceptedOn":  "2025-03-14",
+                         "conflictId":  "SOD-005"
+                     },
+        "Recommendation":  "Either renew the acceptance with a current review of whether the compensating control is still operating effectively, or remediate the underlying conflict. Access currently operates on a lapsed approval.",
+        "ControlReferences":  [
+                                  "CA-5",
+                                  "RA-3",
+                                  "A.5.3",
+                                  "Clause 8.3",
+                                  "CC3.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-80E967FA",
+        "Category":  "SegregationOfDuties",
+        "Severity":  "High",
+        "SamAccountName":  "adm-kjensen",
+        "DisplayName":  "Karl Jensen (Admin)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "SOD-005: holds both USER_ADMINISTRATION and SECURITY_ADMINISTRATION",
+        "Evidence":  {
+                         "disposition":  "RiskAcceptanceExpired",
+                         "entitlementsSideA":  [
+                                                   "AD-GRP-DOMAIN-ADMINS"
+                                               ],
+                         "riskStatement":  "An individual able to both grant access and alter security configuration could escalate their own privileges and then weaken the controls that would have detected it.",
+                         "approvalPresent":  false,
+                         "roleId":  null,
+                         "compensatingControl":  "All directory role changes emit an alert to the SIEM, reviewed daily by a Security Analyst who holds neither function.",
+                         "acceptanceExpiresOn":  "2026-03-14",
+                         "functionA":  "USER_ADMINISTRATION",
+                         "conflictId":  "SOD-005",
+                         "grantSources":  [
+                                              "AD-GRP-DOMAIN-ADMINS:Directory",
+                                              "AD-GRP-DOMAIN-ADMINS:Directory"
+                                          ],
+                         "acceptanceId":  "SODEX-003",
+                         "functionB":  "SECURITY_ADMINISTRATION",
+                         "entitlementsSideB":  [
+                                                   "AD-GRP-DOMAIN-ADMINS"
+                                               ],
+                         "acceptanceExpired":  true
+                     },
+        "Recommendation":  "Split user administration (Service Desk) from security administration (Security Engineering) across separate teams and separate administrative accounts.",
+        "ControlReferences":  [
+                                  "A.5.3",
+                                  "A.8.2",
+                                  "A.8.15",
+                                  "AC-5",
+                                  "AC-6",
+                                  "AU-9",
+                                  "CC6.1",
+                                  "CC6.3"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-477CB854",
+        "Category":  "SegregationOfDuties",
+        "Severity":  "Informational",
+        "SamAccountName":  "adm-mbrown",
+        "DisplayName":  "Macy Brown (Admin)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "SOD-006: holds both SECURITY_ADMINISTRATION and AUDIT_LOG_ACCESS",
+        "Evidence":  {
+                         "disposition":  "RiskAccepted",
+                         "entitlementsSideA":  [
+                                                   "AD-GRP-SEC-SIEM-ADMIN"
+                                               ],
+                         "riskStatement":  "An individual able to alter security configuration and also delete or shorten retention of audit records could remove the evidence of their own actions, destroying the audit trail that every other detective control depends on.",
+                         "approvalPresent":  false,
+                         "roleId":  null,
+                         "compensatingControl":  "SIEM forwards a read-only copy of security events to a separate retention index that administrators cannot modify. Deletion attempts generate a priority alert.",
+                         "acceptanceExpiresOn":  "2027-01-20",
+                         "functionA":  "SECURITY_ADMINISTRATION",
+                         "conflictId":  "SOD-006",
+                         "grantSources":  [
+                                              "AD-GRP-SEC-SIEM-ADMIN:Directory",
+                                              "AD-GRP-SEC-SIEM-ADMIN:Directory"
+                                          ],
+                         "acceptanceId":  "SODEX-007",
+                         "functionB":  "AUDIT_LOG_ACCESS",
+                         "entitlementsSideB":  [
+                                                   "AD-GRP-SEC-SIEM-ADMIN"
+                                               ],
+                         "acceptanceExpired":  false
+                     },
+        "Recommendation":  "Grant AD-GRP-SEC-SIEM-ANALYST (read-only) instead of AD-GRP-SEC-SIEM-ADMIN wherever investigation is the actual requirement.",
+        "ControlReferences":  [
+                                  "A.5.3",
+                                  "A.8.15",
+                                  "A.8.16",
+                                  "AC-5",
+                                  "AU-9",
+                                  "CC6.1",
+                                  "CC7.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-5279BE53",
+        "Category":  "SegregationOfDuties",
+        "Severity":  "Informational",
+        "SamAccountName":  "adm-rmenon",
+        "DisplayName":  "Ravi Menon (Admin)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "SOD-005: holds both USER_ADMINISTRATION and SECURITY_ADMINISTRATION",
+        "Evidence":  {
+                         "disposition":  "RiskAccepted",
+                         "entitlementsSideA":  [
+                                                   "AD-GRP-DOMAIN-ADMINS"
+                                               ],
+                         "riskStatement":  "An individual able to both grant access and alter security configuration could escalate their own privileges and then weaken the controls that would have detected it.",
+                         "approvalPresent":  false,
+                         "roleId":  null,
+                         "compensatingControl":  "All directory role changes emit an alert to the SIEM, reviewed daily by a Security Analyst who holds neither function.",
+                         "acceptanceExpiresOn":  "2026-07-20",
+                         "functionA":  "USER_ADMINISTRATION",
+                         "conflictId":  "SOD-005",
+                         "grantSources":  [
+                                              "AD-GRP-DOMAIN-ADMINS:Directory",
+                                              "AD-GRP-DOMAIN-ADMINS:Directory"
+                                          ],
+                         "acceptanceId":  "SODEX-002",
+                         "functionB":  "SECURITY_ADMINISTRATION",
+                         "entitlementsSideB":  [
+                                                   "AD-GRP-DOMAIN-ADMINS"
+                                               ],
+                         "acceptanceExpired":  false
+                     },
+        "Recommendation":  "Split user administration (Service Desk) from security administration (Security Engineering) across separate teams and separate administrative accounts.",
+        "ControlReferences":  [
+                                  "A.5.3",
+                                  "A.8.2",
+                                  "A.8.15",
+                                  "AC-5",
+                                  "AC-6",
+                                  "AU-9",
+                                  "CC6.1",
+                                  "CC6.3"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-7FC4B944",
+        "Category":  "SegregationOfDuties",
+        "Severity":  "Informational",
+        "SamAccountName":  "joconnor",
+        "DisplayName":  "James O\u0027Connor",
+        "Department":  "Engineering",
+        "EntitlementId":  "",
+        "Summary":  "SOD-007: holds both SOURCE_CODE_WRITE and PROD_DEPLOYMENT",
+        "Evidence":  {
+                         "disposition":  "RiskAccepted",
+                         "entitlementsSideA":  [
+                                                   "AD-GRP-ENG-SRC-WRITE"
+                                               ],
+                         "riskStatement":  "A developer able to both author code and release it to production could deploy unreviewed or malicious changes, bypassing peer review and change management.",
+                         "approvalPresent":  true,
+                         "roleId":  "ROLE-ENG-DEVELOPER",
+                         "compensatingControl":  "Branch protection requires an approving review from a second engineer before merge, and the deployment pipeline builds only from the protected branch.",
+                         "acceptanceExpiresOn":  "2026-05-19",
+                         "functionA":  "SOURCE_CODE_WRITE",
+                         "conflictId":  "SOD-007",
+                         "grantSources":  [
+                                              "AD-GRP-ENG-SRC-WRITE:Birthright",
+                                              "AD-GRP-ENG-PROD-DEPLOY:Requested"
+                                          ],
+                         "acceptanceId":  "SODEX-004",
+                         "functionB":  "PROD_DEPLOYMENT",
+                         "entitlementsSideB":  [
+                                                   "AD-GRP-ENG-PROD-DEPLOY"
+                                               ],
+                         "acceptanceExpired":  false
+                     },
+        "Recommendation":  "Restrict AD-GRP-ENG-PROD-DEPLOY to the Release Engineering function, or accept the risk where the compensating pipeline control is evidenced as operating effectively.",
+        "ControlReferences":  [
+                                  "A.5.3",
+                                  "A.8.31",
+                                  "AC-5",
+                                  "CM-3",
+                                  "CC6.3",
+                                  "CC8.1"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-3F15543A",
+        "Category":  "SegregationOfDuties",
+        "Severity":  "Informational",
+        "SamAccountName":  "mbrown",
+        "DisplayName":  "Macy Brown",
+        "Department":  "Security",
+        "EntitlementId":  "",
+        "Summary":  "SOD-006: holds both SECURITY_ADMINISTRATION and AUDIT_LOG_ACCESS",
+        "Evidence":  {
+                         "disposition":  "RiskAccepted",
+                         "entitlementsSideA":  [
+                                                   "AD-GRP-SEC-SIEM-ADMIN"
+                                               ],
+                         "riskStatement":  "An individual able to alter security configuration and also delete or shorten retention of audit records could remove the evidence of their own actions, destroying the audit trail that every other detective control depends on.",
+                         "approvalPresent":  false,
+                         "roleId":  "ROLE-SEC-ENGINEER",
+                         "compensatingControl":  "SIEM forwards a read-only copy of security events to a separate retention index that administrators cannot modify. Deletion attempts generate a priority alert.",
+                         "acceptanceExpiresOn":  "2027-01-20",
+                         "functionA":  "SECURITY_ADMINISTRATION",
+                         "conflictId":  "SOD-006",
+                         "grantSources":  [
+                                              "AD-GRP-SEC-SIEM-ADMIN:Birthright",
+                                              "AD-GRP-SEC-SIEM-ADMIN:Birthright",
+                                              "ENT-ROLE-SECREADER:Birthright"
+                                          ],
+                         "acceptanceId":  "SODEX-001",
+                         "functionB":  "AUDIT_LOG_ACCESS",
+                         "entitlementsSideB":  [
+                                                   "AD-GRP-SEC-SIEM-ADMIN",
+                                                   "ENT-ROLE-SECREADER"
+                                               ],
+                         "acceptanceExpired":  false
+                     },
+        "Recommendation":  "Grant AD-GRP-SEC-SIEM-ANALYST (read-only) instead of AD-GRP-SEC-SIEM-ADMIN wherever investigation is the actual requirement.",
+        "ControlReferences":  [
+                                  "A.5.3",
+                                  "A.8.15",
+                                  "A.8.16",
+                                  "AC-5",
+                                  "AU-9",
+                                  "CC6.1",
+                                  "CC7.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-01"
+    },
+    {
+        "FindingId":  "FND-0BF25EE4",
+        "Category":  "LeaverSlaBreach",
+        "Severity":  "High",
+        "SamAccountName":  "ghale",
+        "DisplayName":  "Gregory Hale",
+        "Department":  "Finance",
+        "EntitlementId":  "",
+        "Summary":  "Account disabled 137 days after termination, against an SLA of 1 day(s)",
+        "Evidence":  {
+                         "terminationDate":  "2025-11-14",
+                         "disabledOn":  "2026-03-31",
+                         "slaDays":  1,
+                         "elapsedDays":  137
+                     },
+        "Recommendation":  "Record as a control exception for the period. Review whether the deprovisioning queue is worked on non-business days, since terminations effective on a Friday are the common cause.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.18",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-02"
+    },
+    {
+        "FindingId":  "FND-674F1606",
+        "Category":  "LeaverSlaBreach",
+        "Severity":  "Medium",
+        "SamAccountName":  "dosei",
+        "DisplayName":  "Deborah Osei",
+        "Department":  "Sales",
+        "EntitlementId":  "",
+        "Summary":  "Account disabled 7 days after termination, against an SLA of 1 day(s)",
+        "Evidence":  {
+                         "terminationDate":  "2026-02-27",
+                         "disabledOn":  "2026-03-06",
+                         "slaDays":  1,
+                         "elapsedDays":  7
+                     },
+        "Recommendation":  "Record as a control exception for the period. Review whether the deprovisioning queue is worked on non-business days, since terminations effective on a Friday are the common cause.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.18",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-02"
+    },
+    {
+        "FindingId":  "FND-8A1799FC",
+        "Category":  "OrphanAccount",
+        "Severity":  "High",
+        "SamAccountName":  "jsmith",
+        "DisplayName":  "J Smith",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Directory account \u0027jsmith\u0027 has no record in the HR authoritative feed",
+        "Evidence":  {
+                         "entitlementsHeld":  [
+
+                                              ],
+                         "createdOn":  "2021-06-14",
+                         "daysSinceLastLogon":  489,
+                         "accountAgeDays":  1751,
+                         "privilegedHeld":  [
+
+                                            ],
+                         "accountType":  "User",
+                         "enabled":  true,
+                         "lastLogonDate":  "2024-11-27"
+                     },
+        "Recommendation":  "Confirm whether the account is still required. If it is, assign a named owner and bring it under the review programme. If not, disable it and delete after the retention period.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "IA-4",
+                                  "A.5.16",
+                                  "A.8.2",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-04"
+    },
+    {
+        "FindingId":  "FND-97C9F8C2",
+        "Category":  "UnownedServiceAccount",
+        "Severity":  "High",
+        "SamAccountName":  "svc-backup",
+        "DisplayName":  "Service - Backup Agent",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Directory account \u0027svc-backup\u0027 has no record in the HR authoritative feed",
+        "Evidence":  {
+                         "entitlementsHeld":  [
+
+                                              ],
+                         "createdOn":  "2020-02-03",
+                         "daysSinceLastLogon":  1,
+                         "passwordPolicyBreach":  "Password is 2248 days old against a maximum of 365.",
+                         "accountAgeDays":  2248,
+                         "privilegedHeld":  [
+
+                                            ],
+                         "passwordAgeDays":  2248,
+                         "accountType":  "Service",
+                         "enabled":  true,
+                         "lastLogonDate":  "2026-03-30"
+                     },
+        "Recommendation":  "Assign a named technical owner and a business owner, register the account in the entitlement catalog, and bring its credential rotation under policy. Service accounts without an owner cannot be certified during a review.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "IA-4",
+                                  "A.5.16",
+                                  "A.8.2",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-04"
+    },
+    {
+        "FindingId":  "FND-B336DB90",
+        "Category":  "UnownedServiceAccount",
+        "Severity":  "High",
+        "SamAccountName":  "svc-splunkfwd",
+        "DisplayName":  "Service - Splunk Universal Forwarder",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Directory account \u0027svc-splunkfwd\u0027 has no record in the HR authoritative feed",
+        "Evidence":  {
+                         "entitlementsHeld":  [
+
+                                              ],
+                         "createdOn":  "2025-01-20",
+                         "daysSinceLastLogon":  0,
+                         "passwordPolicyBreach":  "Password is 435 days old against a maximum of 365.",
+                         "accountAgeDays":  435,
+                         "privilegedHeld":  [
+
+                                            ],
+                         "passwordAgeDays":  435,
+                         "accountType":  "Service",
+                         "enabled":  true,
+                         "lastLogonDate":  "2026-03-31"
+                     },
+        "Recommendation":  "Assign a named technical owner and a business owner, register the account in the entitlement catalog, and bring its credential rotation under policy. Service accounts without an owner cannot be certified during a review.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "IA-4",
+                                  "A.5.16",
+                                  "A.8.2",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-04"
+    },
+    {
+        "FindingId":  "FND-B8A105E9",
+        "Category":  "OrphanAccount",
+        "Severity":  "High",
+        "SamAccountName":  "testadmin",
+        "DisplayName":  "Test Admin",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Directory account \u0027testadmin\u0027 has no record in the HR authoritative feed",
+        "Evidence":  {
+                         "entitlementsHeld":  [
+
+                                              ],
+                         "createdOn":  "2025-03-12",
+                         "daysSinceLastLogon":  382,
+                         "accountAgeDays":  384,
+                         "privilegedHeld":  [
+
+                                            ],
+                         "accountType":  "User",
+                         "enabled":  true,
+                         "lastLogonDate":  "2025-03-14"
+                     },
+        "Recommendation":  "Confirm whether the account is still required. If it is, assign a named owner and bring it under the review programme. If not, disable it and delete after the retention period.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "IA-4",
+                                  "A.5.16",
+                                  "A.8.2",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-04"
+    },
+    {
+        "FindingId":  "FND-613541A6",
+        "Category":  "UnownedServiceAccount",
+        "Severity":  "Medium",
+        "SamAccountName":  "svc-adconnect",
+        "DisplayName":  "Service - Entra Connect Sync",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Directory account \u0027svc-adconnect\u0027 has no record in the HR authoritative feed",
+        "Evidence":  {
+                         "entitlementsHeld":  [
+
+                                              ],
+                         "createdOn":  "2025-06-11",
+                         "daysSinceLastLogon":  0,
+                         "accountAgeDays":  293,
+                         "privilegedHeld":  [
+
+                                            ],
+                         "passwordAgeDays":  293,
+                         "accountType":  "Service",
+                         "enabled":  true,
+                         "lastLogonDate":  "2026-03-31"
+                     },
+        "Recommendation":  "Assign a named technical owner and a business owner, register the account in the entitlement catalog, and bring its credential rotation under policy. Service accounts without an owner cannot be certified during a review.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "IA-4",
+                                  "A.5.16",
+                                  "A.8.2",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-04"
+    },
+    {
+        "FindingId":  "FND-E9626B3C",
+        "Category":  "DormantAccount",
+        "Severity":  "High",
+        "SamAccountName":  "jsmith",
+        "DisplayName":  "J Smith",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Enabled account has not signed in for 489 days (threshold 90)",
+        "Evidence":  {
+                         "daysSinceLogon":  489,
+                         "entitlementCount":  0,
+                         "thresholdDays":  90,
+                         "accountType":  "User",
+                         "lastLogonDate":  "2024-11-27",
+                         "privileged":  false
+                     },
+        "Recommendation":  "Confirm with the line manager whether the account is still required. Suspend if the absence is temporary and known; deprovision if the worker has in fact left.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.16"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-05"
+    },
+    {
+        "FindingId":  "FND-1120B3B1",
+        "Category":  "DormantAccount",
+        "Severity":  "High",
+        "SamAccountName":  "testadmin",
+        "DisplayName":  "Test Admin",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Enabled account has not signed in for 382 days (threshold 90)",
+        "Evidence":  {
+                         "daysSinceLogon":  382,
+                         "entitlementCount":  0,
+                         "thresholdDays":  90,
+                         "accountType":  "User",
+                         "lastLogonDate":  "2025-03-14",
+                         "privileged":  false
+                     },
+        "Recommendation":  "Confirm with the line manager whether the account is still required. Suspend if the absence is temporary and known; deprovision if the worker has in fact left.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.16"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-05"
+    },
+    {
+        "FindingId":  "FND-2E8AA522",
+        "Category":  "DormantAccount",
+        "Severity":  "High",
+        "SamAccountName":  "guest-mkearney",
+        "DisplayName":  "Michael Kearney (External - Northwind Audit)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Enabled account has not signed in for 252 days (threshold 90)",
+        "Evidence":  {
+                         "daysSinceLogon":  252,
+                         "entitlementCount":  1,
+                         "thresholdDays":  90,
+                         "accountType":  "Guest",
+                         "lastLogonDate":  "2025-07-22",
+                         "privileged":  false
+                     },
+        "Recommendation":  "Confirm with the line manager whether the account is still required. Suspend if the absence is temporary and known; deprovision if the worker has in fact left.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.16"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-05"
+    },
+    {
+        "FindingId":  "FND-760F2581",
+        "Category":  "DormantAccount",
+        "Severity":  "High",
+        "SamAccountName":  "adm-kjensen",
+        "DisplayName":  "Karl Jensen (Admin)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Enabled account has not signed in for 119 days (threshold 30)",
+        "Evidence":  {
+                         "daysSinceLogon":  119,
+                         "entitlementCount":  1,
+                         "thresholdDays":  30,
+                         "accountType":  "Admin",
+                         "lastLogonDate":  "2025-12-02",
+                         "privileged":  true
+                     },
+        "Recommendation":  "Confirm with the line manager whether the account is still required. Suspend if the absence is temporary and known; deprovision if the worker has in fact left.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.16"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-05"
+    },
+    {
+        "FindingId":  "FND-E8C05E97",
+        "Category":  "DormantAccount",
+        "Severity":  "Medium",
+        "SamAccountName":  "pndlovu",
+        "DisplayName":  "Priscilla Ndlovu",
+        "Department":  "Sales",
+        "EntitlementId":  "",
+        "Summary":  "Enabled account has not signed in for 163 days (threshold 90)",
+        "Evidence":  {
+                         "daysSinceLogon":  163,
+                         "entitlementCount":  3,
+                         "thresholdDays":  90,
+                         "accountType":  "User",
+                         "lastLogonDate":  "2025-10-19",
+                         "privileged":  false
+                     },
+        "Recommendation":  "Confirm with the line manager whether the account is still required. Suspend if the absence is temporary and known; deprovision if the worker has in fact left.",
+        "ControlReferences":  [
+                                  "AC-2(3)",
+                                  "A.5.16"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-05"
+    },
+    {
+        "FindingId":  "FND-C296DFFA",
+        "Category":  "ContractorWithoutExpiry",
+        "Severity":  "Critical",
+        "SamAccountName":  "dvolkov",
+        "DisplayName":  "Dmitri Volkov",
+        "Department":  "Engineering",
+        "EntitlementId":  "",
+        "Summary":  "Contractor account has no expiry date and the contract ended 179 days ago",
+        "Evidence":  {
+                         "daysPastContract":  179,
+                         "lastLogonDate":  "2026-03-14",
+                         "entitlementsHeld":  [
+                                                  "AD-GRP-ALL-STAFF",
+                                                  "ENT-LIC-M365-E3",
+                                                  "AD-GRP-ENG-SRC-WRITE"
+                                              ],
+                         "accountExpires":  null,
+                         "contractEndDate":  "2025-10-03"
+                     },
+        "Recommendation":  "Set the account expiry to the contract end date. The role catalog mandates bounded lifetimes for contractors precisely so that access ends without anyone having to remember to end it.",
+        "ControlReferences":  [
+                                  "AC-2(2)",
+                                  "A.5.18",
+                                  "A.5.19",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-07"
+    },
+    {
+        "FindingId":  "FND-08B3D86A",
+        "Category":  "GuestSponsorDeparted",
+        "Severity":  "High",
+        "SamAccountName":  "guest-rchakraborty",
+        "DisplayName":  "Rhea Chakraborty (External - Vendor)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "External guest is sponsored by \u0027ghale\u0027, who left the organisation on 2025-11-14",
+        "Evidence":  {
+                         "sponsorTerminationDate":  "2025-11-14",
+                         "upn":  "rchakraborty_vendorco.com#EXT#@cyberlab.onmicrosoft.com",
+                         "sponsor":  "ghale",
+                         "lastLogonDate":  "2026-03-24",
+                         "entitlementsHeld":  [
+                                                  "AD-GRP-ENG-SRC-WRITE"
+                                              ],
+                         "sponsorStatus":  "Terminated"
+                     },
+        "Recommendation":  "Reassign to a current sponsor who will certify the access, or revoke. Guest access with a departed sponsor has no accountable owner and will not be certified by any reviewer.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "A.5.16",
+                                  "A.5.19",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-08"
+    },
+    {
+        "FindingId":  "FND-BEAB66FD",
+        "Category":  "GuestSponsorshipExpired",
+        "Severity":  "High",
+        "SamAccountName":  "guest-mkearney",
+        "DisplayName":  "Michael Kearney (External - Northwind Audit)",
+        "Department":  "",
+        "EntitlementId":  "",
+        "Summary":  "Guest sponsorship expired 182 days ago but access remains active",
+        "Evidence":  {
+                         "sponsor":  "mwhitfield",
+                         "lastLogonDate":  "2025-07-22",
+                         "entitlementsHeld":  [
+                                                  "ENT-APP-FINPORTAL-USER"
+                                              ],
+                         "sponsorshipEnd":  "2025-09-30",
+                         "daysPastExpiry":  182
+                     },
+        "Recommendation":  "Revoke the guest access. If the engagement continues, the sponsor should re-invite with a new bounded sponsorship period rather than extending indefinitely.",
+        "ControlReferences":  [
+                                  "AC-2",
+                                  "A.5.16",
+                                  "A.5.19",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-08"
+    },
+    {
+        "FindingId":  "FND-2A7153D2",
+        "Category":  "LicenceOnDisabledAccount",
+        "Severity":  "Medium",
+        "SamAccountName":  "fandersson",
+        "DisplayName":  "Felix Andersson",
+        "Department":  "",
+        "EntitlementId":  "ENT-LIC-M365-E3",
+        "Summary":  "Disabled account still holds a Microsoft 365 E3 Licence licence",
+        "Evidence":  {
+                         "licence":  "Microsoft 365 E3 Licence",
+                         "accountDisabledOn":  "2026-01-10",
+                         "terminationDate":  "2026-01-09",
+                         "annualWasteUsd":  432,
+                         "monthlyCostUsd":  36
+                     },
+        "Recommendation":  "Reclaim the licence. Disabling an account does not release its licence; the mailbox remains and the cost continues. Convert to a shared mailbox if the data must be retained.",
+        "ControlReferences":  [
+                                  "A.5.18",
+                                  "CC6.2"
+                              ],
+        "Owner":  "",
+        "DetectedOn":  "2026-03-31",
+        "RelatedDeviation":  "",
+        "ControlTestId":  "CT-09"
+    }
+]

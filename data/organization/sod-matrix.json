@@ -1,0 +1,150 @@
+{
+  "matrixVersion": "2.1.0",
+  "approvedBy": "Risk & Compliance Committee",
+  "approvalDate": "2026-01-15",
+  "nextReviewDue": "2027-01-15",
+  "description": "Segregation of duties conflict matrix. Each rule defines a pair of business functions that must not be held by the same individual. Conflicts are evaluated against effective access (direct plus inherited through nested groups), not against role assignment, because a user can acquire a function through a path their role does not describe.",
+  "frameworkReferences": {
+    "iso27001_2022": ["A.5.3", "A.5.15", "A.8.2"],
+    "nist_800_53_r5": ["AC-5", "AC-6"],
+    "soc2_tsc": ["CC6.1", "CC6.3"],
+    "cobit_2019": ["DSS05.04"]
+  },
+  "functions": [
+    { "functionId": "VENDOR_MAINTENANCE", "name": "Vendor Master Maintenance", "domain": "Finance", "description": "Ability to create or amend vendor records and their bank details." },
+    { "functionId": "PAYMENT_EXECUTION", "name": "Payment Execution", "domain": "Finance", "description": "Ability to originate and process outbound payments." },
+    { "functionId": "PAYMENT_APPROVAL", "name": "Payment Approval", "domain": "Finance", "description": "Ability to authorise release of payment batches." },
+    { "functionId": "GL_POSTING", "name": "General Ledger Posting", "domain": "Finance", "description": "Ability to post or adjust journal entries." },
+    { "functionId": "CASH_APPLICATION", "name": "Cash Application", "domain": "Finance", "description": "Ability to apply incoming receipts against receivables." },
+    { "functionId": "HR_DATA_MAINTENANCE", "name": "HR Master Data Maintenance", "domain": "HR", "description": "Ability to create or amend employee records, salary and bank details." },
+    { "functionId": "PAYROLL_PROCESSING", "name": "Payroll Processing", "domain": "HR", "description": "Ability to execute and release the payroll run." },
+    { "functionId": "USER_ADMINISTRATION", "name": "User Administration", "domain": "IT", "description": "Ability to create accounts or alter their access and credentials." },
+    { "functionId": "SECURITY_ADMINISTRATION", "name": "Security Administration", "domain": "IT", "description": "Ability to alter security configuration, policy or logging behaviour." },
+    { "functionId": "INFRASTRUCTURE_ADMINISTRATION", "name": "Infrastructure Administration", "domain": "IT", "description": "Administrative control of servers and platform infrastructure." },
+    { "functionId": "AUDIT_LOG_ACCESS", "name": "Audit Log Access", "domain": "IT", "description": "Ability to read, alter retention of, or delete security audit records." },
+    { "functionId": "SOURCE_CODE_WRITE", "name": "Source Code Modification", "domain": "Engineering", "description": "Ability to commit changes to application source." },
+    { "functionId": "PROD_DEPLOYMENT", "name": "Production Deployment", "domain": "Engineering", "description": "Ability to release builds into production." }
+  ],
+  "conflicts": [
+    {
+      "conflictId": "SOD-001",
+      "functionA": "VENDOR_MAINTENANCE",
+      "functionB": "PAYMENT_EXECUTION",
+      "severity": "Critical",
+      "riskStatement": "A single individual could create a fictitious vendor with bank details they control and then originate payment to it, resulting in direct and potentially undetected financial loss.",
+      "compensatingControl": "Daily exception report of vendor records created or amended within 30 days of a first payment, reviewed by the Financial Controller. Report retained as evidence.",
+      "remediation": "Remove either AD-GRP-FIN-VENDOR-MAINT or AD-GRP-FIN-AP. Preference is to retain payment execution and reassign vendor maintenance to a Finance Operations role.",
+      "iso27001Refs": ["A.5.3", "A.8.2"],
+      "nistRefs": ["AC-5"],
+      "soc2Refs": ["CC6.3"]
+    },
+    {
+      "conflictId": "SOD-002",
+      "functionA": "VENDOR_MAINTENANCE",
+      "functionB": "PAYMENT_APPROVAL",
+      "severity": "Critical",
+      "riskStatement": "A single individual could create a fraudulent vendor and self-approve the payment batch containing it, defeating the dual-authorisation control entirely.",
+      "compensatingControl": "Payment batches above USD 10,000 require a second approver who does not hold vendor maintenance rights. Enforced in the finance portal workflow configuration.",
+      "remediation": "Remove AD-GRP-FIN-PAYMENT-APPROVE from any holder of AD-GRP-FIN-VENDOR-MAINT.",
+      "iso27001Refs": ["A.5.3", "A.8.2"],
+      "nistRefs": ["AC-5"],
+      "soc2Refs": ["CC6.3"]
+    },
+    {
+      "conflictId": "SOD-003",
+      "functionA": "PAYMENT_EXECUTION",
+      "functionB": "PAYMENT_APPROVAL",
+      "severity": "High",
+      "riskStatement": "The originator of a payment could authorise their own transaction, removing the independent check that the payment is legitimate and correctly valued.",
+      "compensatingControl": "Finance portal enforces that the approving user identifier cannot equal the originating user identifier on the same batch.",
+      "remediation": "Separate origination and approval across two individuals within the Finance team.",
+      "iso27001Refs": ["A.5.3"],
+      "nistRefs": ["AC-5"],
+      "soc2Refs": ["CC6.3"]
+    },
+    {
+      "conflictId": "SOD-004",
+      "functionA": "HR_DATA_MAINTENANCE",
+      "functionB": "PAYROLL_PROCESSING",
+      "severity": "Critical",
+      "riskStatement": "A single individual could create a ghost employee record and process payroll to a bank account they control, producing recurring undetected loss.",
+      "compensatingControl": "Monthly payroll variance report comparing headcount and net pay against the prior period, reviewed by the HR Director and Financial Controller jointly.",
+      "remediation": "Remove AD-GRP-HR-PAYROLL-RUN from any holder of AD-GRP-HR-HRIS-WRITE.",
+      "iso27001Refs": ["A.5.3", "A.8.2"],
+      "nistRefs": ["AC-5"],
+      "soc2Refs": ["CC6.3"]
+    },
+    {
+      "conflictId": "SOD-005",
+      "functionA": "USER_ADMINISTRATION",
+      "functionB": "SECURITY_ADMINISTRATION",
+      "severity": "High",
+      "riskStatement": "An individual able to both grant access and alter security configuration could escalate their own privileges and then weaken the controls that would have detected it.",
+      "compensatingControl": "All directory role changes emit an alert to the SIEM, reviewed daily by a Security Analyst who holds neither function.",
+      "remediation": "Split user administration (Service Desk) from security administration (Security Engineering) across separate teams and separate administrative accounts.",
+      "iso27001Refs": ["A.5.3", "A.8.2", "A.8.15"],
+      "nistRefs": ["AC-5", "AC-6", "AU-9"],
+      "soc2Refs": ["CC6.1", "CC6.3"]
+    },
+    {
+      "conflictId": "SOD-006",
+      "functionA": "SECURITY_ADMINISTRATION",
+      "functionB": "AUDIT_LOG_ACCESS",
+      "severity": "Critical",
+      "riskStatement": "An individual able to alter security configuration and also delete or shorten retention of audit records could remove the evidence of their own actions, destroying the audit trail that every other detective control depends on.",
+      "compensatingControl": "SIEM forwards a read-only copy of security events to a separate retention index that administrators cannot modify. Deletion attempts generate a priority alert.",
+      "remediation": "Grant AD-GRP-SEC-SIEM-ANALYST (read-only) instead of AD-GRP-SEC-SIEM-ADMIN wherever investigation is the actual requirement.",
+      "iso27001Refs": ["A.5.3", "A.8.15", "A.8.16"],
+      "nistRefs": ["AC-5", "AU-9"],
+      "soc2Refs": ["CC6.1", "CC7.2"]
+    },
+    {
+      "conflictId": "SOD-007",
+      "functionA": "SOURCE_CODE_WRITE",
+      "functionB": "PROD_DEPLOYMENT",
+      "severity": "High",
+      "riskStatement": "A developer able to both author code and release it to production could deploy unreviewed or malicious changes, bypassing peer review and change management.",
+      "compensatingControl": "Branch protection requires an approving review from a second engineer before merge, and the deployment pipeline builds only from the protected branch.",
+      "remediation": "Restrict AD-GRP-ENG-PROD-DEPLOY to the Release Engineering function, or accept the risk where the compensating pipeline control is evidenced as operating effectively.",
+      "iso27001Refs": ["A.5.3", "A.8.31"],
+      "nistRefs": ["AC-5", "CM-3"],
+      "soc2Refs": ["CC6.3", "CC8.1"]
+    },
+    {
+      "conflictId": "SOD-008",
+      "functionA": "USER_ADMINISTRATION",
+      "functionB": "PAYMENT_EXECUTION",
+      "severity": "High",
+      "riskStatement": "An individual able to administer accounts could grant themselves or a colluding party financial system access outside the request and approval process, then originate payments.",
+      "compensatingControl": "Access grants performed outside the automated provisioning workflow are reported weekly as out-of-band changes and require retrospective owner approval.",
+      "remediation": "IT personnel must not hold finance transactional entitlements. Remove the finance entitlement.",
+      "iso27001Refs": ["A.5.3", "A.5.18"],
+      "nistRefs": ["AC-5", "AC-6"],
+      "soc2Refs": ["CC6.3"]
+    },
+    {
+      "conflictId": "SOD-009",
+      "functionA": "HR_DATA_MAINTENANCE",
+      "functionB": "USER_ADMINISTRATION",
+      "severity": "Medium",
+      "riskStatement": "An individual able to create an employee record and the corresponding directory account could establish a complete synthetic identity with no independent verification that the person exists.",
+      "compensatingControl": "Automated provisioning reconciles directory accounts against the HR authoritative feed daily; accounts with no matching HR record are reported as orphans.",
+      "remediation": "Retain HR data maintenance, remove directory administration rights.",
+      "iso27001Refs": ["A.5.3", "A.5.16"],
+      "nistRefs": ["AC-5", "IA-4"],
+      "soc2Refs": ["CC6.2"]
+    },
+    {
+      "conflictId": "SOD-010",
+      "functionA": "GL_POSTING",
+      "functionB": "CASH_APPLICATION",
+      "severity": "Medium",
+      "riskStatement": "An individual able to apply cash receipts and post journal entries could misappropriate a customer receipt and conceal it with a compensating journal adjustment (lapping).",
+      "compensatingControl": "Monthly bank reconciliation performed by a third party independent of both functions, reviewed and signed by the Financial Controller.",
+      "remediation": "Separate receivables processing from general ledger maintenance.",
+      "iso27001Refs": ["A.5.3"],
+      "nistRefs": ["AC-5"],
+      "soc2Refs": ["CC6.3"]
+    }
+  ]
+}

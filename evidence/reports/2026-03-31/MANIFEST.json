@@ -1,0 +1,63 @@
+﻿{
+    "generatedUtc":  "2026-11-30T04:56:13.8590883Z",
+    "generatedBy":  "sramani",
+    "referenceDate":  "2026-03-31",
+    "provider":  "Simulated",
+    "domain":  "cyberlab.local",
+    "hashAlgorithm":  "SHA256",
+    "directoryState":  {
+                           "sha256":  "DE83A1E711C4F1529276C34BB91FE61AB54907D3E9E54A3700AFCE45DA625D6B",
+                           "path":  "C:\\Users\\Sreenidhi\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\55bfcb98-1a81-460e-9759-d12ba1b0d88e\\02812373-138d-4a58-874b-33e46fa50871\\scratch-2026-11-30-f4fce8\\state\\directory.json"
+                       },
+    "auditTrail":  {
+                       "recordCount":  150,
+                       "path":  "C:\\Users\\Sreenidhi\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\55bfcb98-1a81-460e-9759-d12ba1b0d88e\\02812373-138d-4a58-874b-33e46fa50871\\scratch-2026-11-30-f4fce8\\evidence\\audit-trail.jsonl",
+                       "chainIntact":  true,
+                       "sha256":  "A4673D6A35CD54DAA63A08F37F015413EE3634B70D2B1753470A772C1E56B386"
+                   },
+    "summary":  {
+                    "criticalFindings":  1,
+                    "controlTestsRun":  10,
+                    "totalFindings":  22,
+                    "controlTestsFailed":  7,
+                    "highFindings":  13,
+                    "controlTestsPassed":  3
+                },
+    "artifacts":  [
+                      {
+                          "sha256":  "D04E65AC02CE3A0C56781CF7B9BCE3690874D1F5E2C03950AA8297E719C28E8C",
+                          "name":  "access-control-dashboard.html",
+                          "bytes":  24348
+                      },
+                      {
+                          "sha256":  "72A43D18E31A87809EBDAA87BFC207DDBD8A2BC571498F3DBD8E3F260BD05F9D",
+                          "name":  "audit-trail-integrity.txt",
+                          "bytes":  524
+                      },
+                      {
+                          "sha256":  "17139FC1711CFD36AA9EAF3AE4904C9EDAAF159AD8055B1E857FC798E0B2105A",
+                          "name":  "campaign-summary.csv",
+                          "bytes":  370
+                      },
+                      {
+                          "sha256":  "46561B3977587B1F290A5D4C061C9B3E3EE22F0D4B62B791AC211D1CA4C36223",
+                          "name":  "control-test-results.csv",
+                          "bytes":  2811
+                      },
+                      {
+                          "sha256":  "AE10D1932C4731DB2DDA72696FDB38E4E233007F5B8C6AEDFEEC5A240E0ABD10",
+                          "name":  "entitlement-inventory.csv",
+                          "bytes":  37859
+                      },
+                      {
+                          "sha256":  "2D5096DDA5F487694321FD5EEE0E67352519B8D9BE6855D8639A71CAB728B4BF",
+                          "name":  "findings-register.csv",
+                          "bytes":  16406
+                      },
+                      {
+                          "sha256":  "BEAF77525078D0D9E318CA3E3F20362CE2F70422C9BD3C8714D128FFBA17A9F6",
+                          "name":  "findings-register.json",
+                          "bytes":  37328
+                      }
+                  ]
+}

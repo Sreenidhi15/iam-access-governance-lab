@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  powershell:
+    name: PowerShell tests and analysis
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show PowerShell version
+        shell: powershell
+        run: $PSVersionTable | Format-List
+
+      - name: Install dependencies
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+
+      - name: PSScriptAnalyzer
+        shell: powershell
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path ./src -Recurse -Severity Error,Warning `
+            -ExcludeRule PSAvoidUsingWriteHost,PSUseShouldProcessForStateChangingFunctions
+          if ($results) {
+            $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+            $errors = @($results | Where-Object { $_.Severity -eq 'Error' })
+            if ($errors.Count -gt 0) {
+              throw "PSScriptAnalyzer reported $($errors.Count) error(s)."
+            }
+            Write-Host "Warnings only; not failing the build."
+          } else {
+            Write-Host "PSScriptAnalyzer: clean."
+          }
+
+      # The module must load and the whole pipeline must run against the
+      # simulated provider on a clean runner with no domain and no tenant.
+      # If this step breaks, the repository has stopped being reproducible.
+      - name: Build directory and run control tests
+        shell: powershell
+        run: |
+          Import-Module ./src/powershell/IAMLab/IAMLab.psd1 -Force
+          Initialize-IamDirectory -Force
+          $suite = Invoke-IamControlTestSuite
+          $suite.Results | Format-Table ControlTestId,Name,Status,FindingCount -AutoSize | Out-String -Width 200 | Write-Host
+          if (@($suite.Results | Where-Object { $_.Status -eq 'Error' }).Count -gt 0) {
+            throw 'One or more control tests errored.'
+          }
+
+      - name: Pester
+        shell: powershell
+        run: |
+          Import-Module Pester -MinimumVersion 5.0 -Force
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputPath = './testresults.xml'
+          Invoke-Pester -Configuration $config
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pester-results
+          path: testresults.xml
+
+      - name: Generate evidence pack
+        shell: powershell
+        run: |
+          Import-Module ./src/powershell/IAMLab/IAMLab.psd1 -Force
+          Initialize-IamDirectory -Force
+          $evidence = Export-IamEvidence -GeneratedBy 'github-actions'
+          $evidence | Format-List | Out-String | Write-Host
+          if (-not $evidence.AuditChainIntact) { throw 'Audit trail integrity verification failed.' }
+
+      - name: Upload evidence pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-pack
+          path: evidence/reports/
+
+  python:
+    name: Python dashboard
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Standard library only by design, so there is nothing to install.
+      - name: Syntax check
+        run: python -m py_compile src/python/generate_dashboard.py
+
+      - name: Generate dashboard from the committed evidence pack
+        run: |
+          python src/python/generate_dashboard.py --output dashboard.html
+          test -s dashboard.html || (echo "Dashboard was not produced" && exit 1)
+          echo "Dashboard size: $(wc -c < dashboard.html) bytes"
+
+      - name: Upload dashboard
+        uses: actions/upload-artifact@v4
+        with:
+          name: access-control-dashboard
+          path: dashboard.html
+
+  compliance:
+    name: Compliance matrix is current
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The control matrix is generated from the module's control test catalog.
+      # If someone changes a mapping in code without regenerating, the committed
+      # matrix no longer describes the controls that actually run, which is the
+      # exact drift this check exists to prevent.
+      - name: Regenerate and compare
+        shell: powershell
+        run: |
+          ./src/powershell/scripts/New-ComplianceMatrix.ps1
+          git diff --exit-code compliance/control-matrix.md
+          if ($LASTEXITCODE -ne 0) {
+            throw 'compliance/control-matrix.md is out of date. Run src/powershell/scripts/New-ComplianceMatrix.ps1 and commit the result.'
+          }

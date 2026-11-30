@@ -1,0 +1,68 @@
+{
+  "environment": "lab",
+  "provider": "Simulated",
+  "onPremDomain": "cyberlab.local",
+  "onPremNetBios": "CYBERLAB",
+  "tenantDomain": "cyberlab.onmicrosoft.com",
+
+  "asOfDate": "2026-03-31",
+  "asOfDateNote": "Fixed reference date so that dormancy, SLA and expiry calculations are deterministic and the committed evidence is reproducible. Set to null to evaluate against the current date instead.",
+
+  "organizationalUnits": {
+    "users": "OU=Users,OU=CyberLab,DC=cyberlab,DC=local",
+    "contractors": "OU=Contractors,OU=CyberLab,DC=cyberlab,DC=local",
+    "admins": "OU=AdminAccounts,OU=CyberLab,DC=cyberlab,DC=local",
+    "service": "OU=ServiceAccounts,OU=CyberLab,DC=cyberlab,DC=local",
+    "disabled": "OU=DisabledUsers,OU=CyberLab,DC=cyberlab,DC=local",
+    "groups": "OU=Groups,OU=CyberLab,DC=cyberlab,DC=local"
+  },
+
+  "controlThresholds": {
+    "leaverDisableSlaBusinessDays": 1,
+    "leaverAccountDeletionDays": 90,
+    "dormantAccountDays": 90,
+    "dormantPrivilegedAccountDays": 30,
+    "contractorMaxDurationDays": 180,
+    "guestMaxSponsorshipDays": 180,
+    "serviceAccountPasswordMaxAgeDays": 365,
+    "privilegedRoleMaxHolders": {
+      "ENT-ROLE-GLOBALADMIN": 4,
+      "AD-GRP-DOMAIN-ADMINS": 4
+    },
+    "campaignCompletionTargetDays": 21
+  },
+
+  "reviewCampaign": {
+    "defaultFrequency": "Quarterly",
+    "reviewerModel": "LineManager",
+    "escalationAfterDays": 14,
+    "defaultDispositionOnNonResponse": "Revoke",
+    "defaultDispositionNote": "Non-response is treated as revoke rather than approve. Reviewer inaction must not become an implicit grant; this is the single most commonly challenged design decision in an access review programme and auditors will ask about it."
+  },
+
+  "entraId": {
+    "useGraph": false,
+    "tenantId": "",
+    "clientId": "",
+    "authenticationMode": "DeviceCode",
+    "requiredScopes": [
+      "User.Read.All",
+      "Group.Read.All",
+      "Directory.Read.All",
+      "RoleManagement.Read.Directory",
+      "AuditLog.Read.All"
+    ],
+    "writeScopes": [
+      "User.ReadWrite.All",
+      "GroupMember.ReadWrite.All"
+    ],
+    "note": "Read scopes are sufficient for every review and reporting function. Write scopes are required only for the provisioning workflows. Consent to the minimum set needed, and prefer running reviews with a read-only app registration."
+  },
+
+  "evidence": {
+    "hashAlgorithm": "SHA256",
+    "chainAuditTrail": true,
+    "retentionYears": 7,
+    "note": "Each audit record embeds the hash of its predecessor. Altering or deleting a historical record breaks the chain and is detectable by Test-IamAuditTrailIntegrity."
+  }
+}

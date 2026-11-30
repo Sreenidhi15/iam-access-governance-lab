@@ -1,0 +1,209 @@
+{
+  "overlayVersion": "1.0.0",
+  "asOfDate": "2026-03-31",
+  "purpose": "Declarative definition of the access control deviations injected into the lab directory. Initialize-LabDirectory.ps1 builds a clean baseline from the HR feed and the role catalog, then applies this overlay. Every finding produced by the detection scripts should trace back to an entry here, which makes the lab a repeatable test harness: if a control stops detecting its corresponding deviation, the regression is visible.",
+  "notes": "Deviations are modelled on the failure patterns that recur in real access reviews: privilege accumulation through internal moves, leaver processes that stop at the HR record, service accounts nobody owns, and licences that outlive the employee.",
+
+  "deviations": [
+    {
+      "deviationId": "DRIFT-001",
+      "category": "LeaverFailure",
+      "target": "ghale",
+      "action": "LeaveAccountEnabled",
+      "detail": "Account remains enabled with Accounts Payable entitlements 138 days after the termination date recorded in HR.",
+      "rootCauseNarrative": "Termination was recorded in the HR system but no service desk ticket was raised, so no deprovisioning action was taken. The gap went unnoticed because nothing reconciled the directory against the HR feed.",
+      "expectedDetection": ["Invoke-LeaverReconciliation", "Invoke-AccessReviewCampaign"],
+      "expectedSeverity": "Critical",
+      "controlsExercised": ["AC-2(3)", "A.5.18", "CC6.2"]
+    },
+    {
+      "deviationId": "DRIFT-002",
+      "category": "LeaverSlaBreach",
+      "target": "dosei",
+      "action": "SetDisabledDate",
+      "parameters": { "disabledOn": "2026-03-06" },
+      "detail": "Account was disabled 8 calendar days after termination, against a control objective of 1 business day.",
+      "rootCauseNarrative": "Termination fell on a Friday; the deprovisioning queue was not worked until the following week. Demonstrates that a control can be operating but not operating effectively.",
+      "expectedDetection": ["Invoke-LeaverReconciliation"],
+      "expectedSeverity": "High",
+      "controlsExercised": ["AC-2(3)", "A.5.18"]
+    },
+    {
+      "deviationId": "DRIFT-003",
+      "category": "OrphanedLicence",
+      "target": "fandersson",
+      "action": "RetainEntitlementsAfterDisable",
+      "parameters": { "entitlements": ["ENT-LIC-M365-E3"] },
+      "detail": "Account correctly disabled on termination, but the Microsoft 365 E3 licence was never released.",
+      "rootCauseNarrative": "Disabling an account in Entra ID does not reclaim its licence. A disabled-but-licensed account continues to incur cost and retains a mailbox.",
+      "expectedDetection": ["Invoke-LicenceReconciliation"],
+      "expectedSeverity": "Medium",
+      "controlsExercised": ["A.5.18", "CC6.2"]
+    },
+    {
+      "deviationId": "DRIFT-004",
+      "category": "SegregationOfDuties",
+      "target": "adesai",
+      "action": "GrantEntitlement",
+      "parameters": { "entitlements": ["AD-GRP-FIN-VENDOR-MAINT"], "grantedOn": "2025-12-02", "grantedBy": "lgallagher", "ticket": null },
+      "detail": "Accounts Payable clerk also holds vendor master maintenance, creating the create-vendor-and-pay-it conflict.",
+      "rootCauseNarrative": "Granted during year-end close as a temporary measure to clear a vendor onboarding backlog, with no end date and no record of approval. Temporary access that was never removed is the most common source of SoD conflicts.",
+      "expectedDetection": ["Invoke-SodAnalysis", "Invoke-AccessReviewCampaign"],
+      "expectedSeverity": "Critical",
+      "expectedConflictId": "SOD-001",
+      "controlsExercised": ["AC-5", "A.5.3", "CC6.3"]
+    },
+    {
+      "deviationId": "DRIFT-005",
+      "category": "MoverAccumulation",
+      "target": "falrashid",
+      "action": "RetainPriorRoleEntitlements",
+      "parameters": { "entitlements": ["AD-GRP-HR-PAYROLL-RUN"] },
+      "detail": "Moved from Payroll Officer to HR Operations Specialist but retained payroll execution, producing the ghost-employee conflict alongside HR master data maintenance.",
+      "rootCauseNarrative": "The mover process granted the new role's birthright access but never revoked the previous role's. This is the classic accumulation pattern: each move is individually reasonable, the cumulative result is not.",
+      "expectedDetection": ["Invoke-SodAnalysis", "Invoke-MoverReconciliation"],
+      "expectedSeverity": "Critical",
+      "expectedConflictId": "SOD-004",
+      "controlsExercised": ["AC-5", "AC-6", "A.5.3", "A.5.18"]
+    },
+    {
+      "deviationId": "DRIFT-006",
+      "category": "MoverAccumulation",
+      "target": "lgallagher",
+      "action": "RetainPriorRoleEntitlements",
+      "parameters": { "entitlements": ["AD-GRP-SEC-SIEM-ADMIN"] },
+      "detail": "Moved from Security Analyst to IT Service Desk but retained SIEM administration, combining user administration with the ability to delete audit records.",
+      "rootCauseNarrative": "Retained deliberately so the analyst could 'help out' during the handover period. Nobody revisited it. Note the compounding effect: this same account was used to grant DRIFT-004.",
+      "expectedDetection": ["Invoke-SodAnalysis", "Invoke-MoverReconciliation"],
+      "expectedSeverity": "Critical",
+      "expectedConflictId": "SOD-006",
+      "controlsExercised": ["AC-5", "AU-9", "A.5.3", "A.8.15"]
+    },
+    {
+      "deviationId": "DRIFT-007",
+      "category": "PrivilegedAccountMisuse",
+      "target": "smarquez",
+      "action": "GrantEntitlement",
+      "parameters": { "entitlements": ["AD-GRP-DOMAIN-ADMINS"], "grantedOn": "2024-02-11" },
+      "detail": "Domain Admins held on a day-to-day user account rather than a dedicated administrative account.",
+      "rootCauseNarrative": "Convenience. The account is used for email and web browsing, so any phishing compromise of it is an immediate domain compromise.",
+      "expectedDetection": ["Invoke-PrivilegedAccessReview"],
+      "expectedSeverity": "Critical",
+      "controlsExercised": ["AC-6(5)", "A.8.2", "CC6.1"]
+    },
+    {
+      "deviationId": "DRIFT-008",
+      "category": "SegregationOfDuties",
+      "target": "joconnor",
+      "action": "GrantEntitlement",
+      "parameters": { "entitlements": ["AD-GRP-ENG-PROD-DEPLOY"], "grantedOn": "2025-05-19", "ticket": "REQ-4471", "approvedBy": "epetrova" },
+      "detail": "Developer with production deployment rights. Correctly requested and approved, but still a standing SoD conflict.",
+      "rootCauseNarrative": "Included to exercise the risk acceptance path rather than the remediation path: the conflict is real, the compensating control (branch protection plus peer review) is evidenced, and the residual risk is formally accepted with an expiry date.",
+      "expectedDetection": ["Invoke-SodAnalysis"],
+      "expectedSeverity": "High",
+      "expectedConflictId": "SOD-007",
+      "expectedDisposition": "RiskAccepted",
+      "controlsExercised": ["AC-5", "A.5.3", "CC8.1"]
+    },
+    {
+      "deviationId": "DRIFT-009",
+      "category": "EntitlementOutsideRole",
+      "target": "ytanaka",
+      "action": "RetainPriorRoleEntitlements",
+      "parameters": { "entitlements": ["AD-GRP-FIN-AP"] },
+      "detail": "Moved from Accounts Payable to Financial Accountant and retained payment execution, which the Financial Accountant role does not grant.",
+      "rootCauseNarrative": "Not a matrix SoD conflict, but a least-privilege breach: access held with no current business justification. Demonstrates that role comparison catches things the SoD matrix does not.",
+      "expectedDetection": ["Invoke-MoverReconciliation", "Invoke-AccessReviewCampaign"],
+      "expectedSeverity": "Medium",
+      "controlsExercised": ["AC-6", "A.5.15", "A.5.18"]
+    },
+    {
+      "deviationId": "DRIFT-010",
+      "category": "DormantAccount",
+      "target": "pndlovu",
+      "action": "SetLastLogon",
+      "parameters": { "lastLogonDate": "2025-10-19" },
+      "detail": "Active account with no interactive logon for 163 days.",
+      "rootCauseNarrative": "Employee on extended leave. Legitimate, but an unused enabled account is attack surface and the control should surface it for a decision rather than ignore it.",
+      "expectedDetection": ["Invoke-DormantAccountReview"],
+      "expectedSeverity": "Medium",
+      "expectedDisposition": "SuspendPendingReturn",
+      "controlsExercised": ["AC-2(3)", "A.5.16"]
+    },
+    {
+      "deviationId": "DRIFT-011",
+      "category": "ContractorExpiryFailure",
+      "target": "dvolkov",
+      "action": "ClearAccountExpiry",
+      "detail": "Contractor account has no expiry date set and remains enabled 179 days past the contract end date recorded in HR.",
+      "rootCauseNarrative": "The role catalog mandates account expiry for contractors, but the account was created manually outside the provisioning script, so the control was never applied.",
+      "expectedDetection": ["Invoke-ContractorExpiryReview", "Invoke-LeaverReconciliation"],
+      "expectedSeverity": "Critical",
+      "controlsExercised": ["AC-2(2)", "A.5.18", "CC6.2"]
+    },
+    {
+      "deviationId": "DRIFT-012",
+      "category": "LicenceOverAssignment",
+      "target": "tnovak",
+      "action": "GrantEntitlement",
+      "parameters": { "entitlements": ["ENT-LIC-M365-E5"], "removeEntitlements": ["ENT-LIC-M365-E3"] },
+      "detail": "Holds a Microsoft 365 E5 licence where the role entitles only E3.",
+      "rootCauseNarrative": "Assigned directly rather than through group-based licensing, bypassing the role model. Costs USD 21 per month more than entitled and grants security features the role has no need for.",
+      "expectedDetection": ["Invoke-LicenceReconciliation"],
+      "expectedSeverity": "Low",
+      "controlsExercised": ["A.5.15", "AC-6"]
+    },
+    {
+      "deviationId": "DRIFT-013",
+      "category": "OrphanAccount",
+      "action": "CreateUnmanagedAccount",
+      "parameters": {
+        "accounts": [
+          { "samAccountName": "jsmith", "displayName": "J Smith", "enabled": true, "lastLogonDate": "2024-11-27", "whenCreated": "2021-06-14", "entitlements": ["AD-GRP-ALL-STAFF", "AD-GRP-VPN-USERS", "AD-GRP-FILE-FINANCE-RW"], "accountType": "User" },
+          { "samAccountName": "svc-backup", "displayName": "Service - Backup Agent", "enabled": true, "lastLogonDate": "2026-03-30", "whenCreated": "2020-02-03", "entitlements": ["AD-GRP-IT-SERVERADMIN"], "accountType": "Service", "passwordLastSet": "2020-02-03" },
+          { "samAccountName": "svc-splunkfwd", "displayName": "Service - Splunk Universal Forwarder", "enabled": true, "lastLogonDate": "2026-03-31", "whenCreated": "2025-01-20", "entitlements": ["AD-GRP-ALL-STAFF"], "accountType": "Service", "passwordLastSet": "2025-01-20" },
+          { "samAccountName": "svc-adconnect", "displayName": "Service - Entra Connect Sync", "enabled": true, "lastLogonDate": "2026-03-31", "whenCreated": "2025-06-11", "entitlements": ["AD-GRP-IT-SERVERADMIN"], "accountType": "Service", "passwordLastSet": "2025-06-11" },
+          { "samAccountName": "testadmin", "displayName": "Test Admin", "enabled": true, "lastLogonDate": "2025-03-14", "whenCreated": "2025-03-12", "entitlements": ["AD-GRP-DOMAIN-ADMINS"], "accountType": "User" }
+        ]
+      },
+      "detail": "Five directory accounts with no corresponding HR record: one departed employee's legacy account, three service accounts with no registered owner, and a test account holding Domain Admins.",
+      "rootCauseNarrative": "Service accounts are the blind spot of most access review programmes because they have no manager to certify them. The test account is the single highest-risk item in the lab: created during a migration, never removed, holds full domain control.",
+      "expectedDetection": ["Invoke-OrphanAccountReview", "Invoke-PrivilegedAccessReview"],
+      "expectedSeverity": "Critical",
+      "controlsExercised": ["AC-2", "IA-4", "A.5.16", "A.8.2", "CC6.2"]
+    },
+    {
+      "deviationId": "DRIFT-014",
+      "category": "StaleGuestAccess",
+      "action": "CreateGuestAccounts",
+      "parameters": {
+        "accounts": [
+          { "samAccountName": "guest-mkearney", "displayName": "Michael Kearney (External - Northwind Audit)", "upn": "mkearney_northwind.com#EXT#@cyberlab.onmicrosoft.com", "enabled": true, "lastLogonDate": "2025-07-22", "whenCreated": "2025-06-30", "entitlements": ["ENT-APP-FINPORTAL-USER"], "accountType": "Guest", "sponsor": "mwhitfield", "sponsorshipEnd": "2025-09-30" },
+          { "samAccountName": "guest-rchakraborty", "displayName": "Rhea Chakraborty (External - Vendor)", "upn": "rchakraborty_vendorco.com#EXT#@cyberlab.onmicrosoft.com", "enabled": true, "lastLogonDate": "2026-03-24", "whenCreated": "2026-02-11", "entitlements": ["AD-GRP-ENG-SRC-WRITE"], "accountType": "Guest", "sponsor": "ghale", "sponsorshipEnd": "2026-08-01" }
+        ]
+      },
+      "detail": "Two external guest accounts: one whose sponsorship expired 183 days ago, and one sponsored by an employee who has himself left the organisation.",
+      "rootCauseNarrative": "Guest access is granted by a sponsor and expires with the sponsorship, but nothing enforces either. The second case is the interesting one, because the sponsor record points at a terminated employee, so there is nobody to certify the access during a review.",
+      "expectedDetection": ["Invoke-GuestAccessReview"],
+      "expectedSeverity": "High",
+      "controlsExercised": ["AC-2", "A.5.16", "A.5.19", "CC6.2"]
+    },
+    {
+      "deviationId": "DRIFT-015",
+      "category": "AdminAccountBaseline",
+      "action": "CreateAdminAccounts",
+      "parameters": {
+        "accounts": [
+          { "samAccountName": "adm-rmenon", "displayName": "Ravi Menon (Admin)", "enabled": true, "lastLogonDate": "2026-03-29", "whenCreated": "2021-11-05", "entitlements": ["AD-GRP-DOMAIN-ADMINS", "AD-GRP-IT-SERVERADMIN"], "accountType": "Admin", "linkedUserAccount": "rmenon" },
+          { "samAccountName": "adm-mbrown", "displayName": "Macy Brown (Admin)", "enabled": true, "lastLogonDate": "2026-03-27", "whenCreated": "2021-05-02", "entitlements": ["ENT-ROLE-GLOBALADMIN", "AD-GRP-SEC-SIEM-ADMIN"], "accountType": "Admin", "linkedUserAccount": "mbrown" },
+          { "samAccountName": "adm-kjensen", "displayName": "Karl Jensen (Admin)", "enabled": true, "lastLogonDate": "2025-12-02", "whenCreated": "2023-10-14", "entitlements": ["AD-GRP-DOMAIN-ADMINS"], "accountType": "Admin", "linkedUserAccount": "kjensen" }
+        ]
+      },
+      "detail": "Three correctly structured administrative accounts, separate from their holders' day-to-day accounts. Included as the control-operating-correctly baseline so that reports distinguish compliant privileged access from non-compliant.",
+      "rootCauseNarrative": "A review that reports only failures cannot demonstrate that a control works. adm-kjensen is additionally dormant for 119 days, which is a secondary finding on an otherwise compliant account.",
+      "expectedDetection": ["Invoke-PrivilegedAccessReview"],
+      "expectedSeverity": "Informational",
+      "controlsExercised": ["AC-6(5)", "A.8.2"]
+    }
+  ]
+}

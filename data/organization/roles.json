@@ -1,0 +1,187 @@
+{
+  "catalogVersion": "1.6.0",
+  "lastReviewed": "2026-01-12",
+  "description": "Role-based access control catalog. Each role defines the birthright entitlements granted automatically on joining that role, and the entitlements that may be requested in addition subject to approval. Automated provisioning grants only birthright entitlements; anything else requires an approved request, which is what makes over-provisioning visible rather than silent.",
+  "roles": [
+    {
+      "roleId": "ROLE-FIN-AP-CLERK",
+      "displayName": "Accounts Payable Clerk",
+      "department": "Finance",
+      "roleOwner": "finance.controller",
+      "description": "Processes supplier invoices and originates payment runs.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-FIN-AP", "AD-GRP-FILE-FINANCE-RW", "ENT-APP-FINPORTAL-USER"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-VENDOR-MAINT", "AD-GRP-FIN-PAYMENT-APPROVE"],
+      "riskLevel": "High"
+    },
+    {
+      "roleId": "ROLE-FIN-AR-CLERK",
+      "displayName": "Accounts Receivable Clerk",
+      "department": "Finance",
+      "roleOwner": "finance.controller",
+      "description": "Applies customer receipts and manages collections.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-FIN-AR", "AD-GRP-FILE-FINANCE-RW", "ENT-APP-FINPORTAL-USER"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-GL"],
+      "riskLevel": "Medium"
+    },
+    {
+      "roleId": "ROLE-FIN-ACCOUNTANT",
+      "displayName": "Financial Accountant",
+      "department": "Finance",
+      "roleOwner": "finance.controller",
+      "description": "Maintains the general ledger and prepares period-end reporting.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-FIN-GL", "AD-GRP-FILE-FINANCE-RW", "ENT-APP-FINPORTAL-USER"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS", "AD-GRP-FIN-VENDOR-MAINT"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-AR"],
+      "riskLevel": "High"
+    },
+    {
+      "roleId": "ROLE-FIN-CONTROLLER",
+      "displayName": "Financial Controller",
+      "department": "Finance",
+      "roleOwner": "cfo",
+      "description": "Owns the finance control environment and authorises payment batches.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E5", "AD-GRP-FIN-PAYMENT-APPROVE", "AD-GRP-FILE-FINANCE-RW", "ENT-APP-FINPORTAL-USER", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["ENT-APP-FINPORTAL-ADMIN"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-AP", "AD-GRP-FIN-VENDOR-MAINT"],
+      "riskLevel": "Critical"
+    },
+    {
+      "roleId": "ROLE-HR-ADVISOR",
+      "displayName": "HR Advisor",
+      "department": "HumanResources",
+      "roleOwner": "hr.director",
+      "description": "Supports managers and employees; reads employee records.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-HR-HRIS-READ"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-HR-PAYROLL-RUN"],
+      "riskLevel": "Medium"
+    },
+    {
+      "roleId": "ROLE-HR-OPS-SPECIALIST",
+      "displayName": "HR Operations Specialist",
+      "department": "HumanResources",
+      "roleOwner": "hr.director",
+      "description": "Maintains employee master data through the joiner, mover and leaver lifecycle.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-HR-HRIS-READ", "AD-GRP-HR-HRIS-WRITE"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-HR-PAYROLL-RUN", "AD-GRP-IT-HELPDESK"],
+      "riskLevel": "Critical"
+    },
+    {
+      "roleId": "ROLE-HR-PAYROLL-OFFICER",
+      "displayName": "Payroll Officer",
+      "department": "HumanResources",
+      "roleOwner": "hr.director",
+      "description": "Executes the monthly payroll run.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-HR-HRIS-READ", "AD-GRP-HR-PAYROLL-RUN"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-HR-HRIS-WRITE"],
+      "riskLevel": "Critical"
+    },
+    {
+      "roleId": "ROLE-IT-SERVICEDESK",
+      "displayName": "IT Service Desk Analyst",
+      "department": "IT",
+      "roleOwner": "it.operations",
+      "description": "First-line support; password resets and account unlocks.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-IT-HELPDESK", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["ENT-ROLE-USERADMIN"],
+      "prohibitedEntitlements": ["AD-GRP-DOMAIN-ADMINS", "AD-GRP-FIN-AP", "AD-GRP-SEC-SIEM-ADMIN"],
+      "riskLevel": "High"
+    },
+    {
+      "roleId": "ROLE-IT-SYSADMIN",
+      "displayName": "Systems Administrator",
+      "department": "IT",
+      "roleOwner": "it.operations",
+      "description": "Maintains server infrastructure and platform services.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-IT-SERVERADMIN", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["AD-GRP-DOMAIN-ADMINS", "ENT-ROLE-GLOBALADMIN"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-AP", "AD-GRP-HR-HRIS-WRITE"],
+      "riskLevel": "Critical",
+      "requiresSeparateAdminAccount": true
+    },
+    {
+      "roleId": "ROLE-SEC-ANALYST",
+      "displayName": "Security Analyst",
+      "department": "Security",
+      "roleOwner": "it.security",
+      "description": "Monitors and investigates security events in the SIEM.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E5", "AD-GRP-SEC-SIEM-ANALYST", "ENT-ROLE-SECREADER", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": [],
+      "prohibitedEntitlements": ["AD-GRP-SEC-SIEM-ADMIN", "ENT-ROLE-GLOBALADMIN", "AD-GRP-IT-HELPDESK"],
+      "riskLevel": "Medium"
+    },
+    {
+      "roleId": "ROLE-SEC-ENGINEER",
+      "displayName": "Security Engineer",
+      "department": "Security",
+      "roleOwner": "it.security",
+      "description": "Builds and maintains security tooling and detection content.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E5", "AD-GRP-SEC-SIEM-ADMIN", "ENT-ROLE-SECREADER", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["AD-GRP-IT-SERVERADMIN"],
+      "prohibitedEntitlements": ["AD-GRP-IT-HELPDESK", "ENT-ROLE-USERADMIN"],
+      "riskLevel": "Critical",
+      "requiresSeparateAdminAccount": true
+    },
+    {
+      "roleId": "ROLE-ENG-DEVELOPER",
+      "displayName": "Software Engineer",
+      "department": "Engineering",
+      "roleOwner": "engineering.lead",
+      "description": "Develops and maintains application software.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-ENG-SRC-WRITE", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["AD-GRP-ENG-PROD-DEPLOY"],
+      "prohibitedEntitlements": ["AD-GRP-DOMAIN-ADMINS"],
+      "riskLevel": "Medium"
+    },
+    {
+      "roleId": "ROLE-ENG-RELEASE",
+      "displayName": "Release Engineer",
+      "department": "Engineering",
+      "roleOwner": "engineering.lead",
+      "description": "Owns the deployment pipeline and production releases.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-ENG-PROD-DEPLOY", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": [],
+      "prohibitedEntitlements": ["AD-GRP-ENG-SRC-WRITE"],
+      "riskLevel": "High"
+    },
+    {
+      "roleId": "ROLE-CONTRACTOR-ENG",
+      "displayName": "Contractor - Engineering",
+      "department": "Engineering",
+      "roleOwner": "engineering.lead",
+      "description": "Time-bounded external engineering resource. Account expiry is mandatory and must not exceed the contract end date.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-ENG-SRC-WRITE"],
+      "requestableEntitlements": ["AD-GRP-VPN-USERS"],
+      "prohibitedEntitlements": ["AD-GRP-ENG-PROD-DEPLOY", "AD-GRP-DOMAIN-ADMINS", "AD-GRP-IT-SERVERADMIN"],
+      "riskLevel": "High",
+      "requiresAccountExpiry": true,
+      "maxAccountDurationDays": 180
+    },
+    {
+      "roleId": "ROLE-SALES-REP",
+      "displayName": "Sales Representative",
+      "department": "Sales",
+      "roleOwner": "sales.director",
+      "description": "Manages customer accounts and opportunities.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E3", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["ENT-APP-FINPORTAL-USER"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-AP", "AD-GRP-FIN-GL"],
+      "riskLevel": "Low"
+    },
+    {
+      "roleId": "ROLE-EXEC",
+      "displayName": "Executive",
+      "department": "Executive",
+      "roleOwner": "ceo",
+      "description": "Senior leadership. Elevated data access, no transactional system rights.",
+      "birthrightEntitlements": ["AD-GRP-ALL-STAFF", "ENT-LIC-M365-E5", "AD-GRP-VPN-USERS"],
+      "requestableEntitlements": ["AD-GRP-FILE-FINANCE-RW"],
+      "prohibitedEntitlements": ["AD-GRP-FIN-AP", "AD-GRP-HR-PAYROLL-RUN", "AD-GRP-DOMAIN-ADMINS"],
+      "riskLevel": "Medium"
+    }
+  ]
+}

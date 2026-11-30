@@ -132,7 +132,15 @@ jobs:
         shell: powershell
         run: |
           ./src/powershell/scripts/New-ComplianceMatrix.ps1
-          git diff --exit-code compliance/control-matrix.md
-          if ($LASTEXITCODE -ne 0) {
-            throw 'compliance/control-matrix.md is out of date. Run src/powershell/scripts/New-ComplianceMatrix.ps1 and commit the result.'
+
+          $diff = git diff --name-only -- compliance/control-matrix.md
+          if ($diff) {
+            Write-Host '::error::compliance/control-matrix.md does not match the control test catalog in the module.'
+            Write-Host ''
+            Write-Host 'Difference:'
+            git diff -- compliance/control-matrix.md | Out-String -Width 200 | Write-Host
+            Write-Host 'Fix: run src/powershell/scripts/New-ComplianceMatrix.ps1 and commit the result.'
+            exit 1
           }
+
+          Write-Host 'Control matrix is current.'

@@ -4,8 +4,6 @@
 > test catalog in the IAMLab module. Do not edit by hand; edit
 > `Get-IamControlTestCatalog` and regenerate.
 
-Generated: 2026-11-30 04:56 UTC
-
 ---
 
 ## Automated control tests

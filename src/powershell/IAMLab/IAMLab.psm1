@@ -19,6 +19,7 @@ $script:IamDirectoryState = $null
 
 $privateFiles = @(
     'Private\Configuration.ps1'
+    'Private\Credential.ps1'
     'Private\AuditTrail.ps1'
     'Private\Providers\SimulatedProvider.ps1'
     'Private\Providers\ActiveDirectoryProvider.ps1'

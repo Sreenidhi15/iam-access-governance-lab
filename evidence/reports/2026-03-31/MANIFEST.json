@@ -1,19 +1,19 @@
 ﻿{
-    "generatedUtc":  "2026-11-30T04:56:13.8590883Z",
+    "generatedUtc":  "2026-11-30T05:25:28.5765486Z",
     "generatedBy":  "sramani",
     "referenceDate":  "2026-03-31",
     "provider":  "Simulated",
     "domain":  "cyberlab.local",
     "hashAlgorithm":  "SHA256",
     "directoryState":  {
-                           "sha256":  "DE83A1E711C4F1529276C34BB91FE61AB54907D3E9E54A3700AFCE45DA625D6B",
+                           "sha256":  "584A55BC04830AE87D1BB08E0AB038A9789BBC7D30252631D302BA57D4795034",
                            "path":  "C:\\Users\\Sreenidhi\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\55bfcb98-1a81-460e-9759-d12ba1b0d88e\\02812373-138d-4a58-874b-33e46fa50871\\scratch-2026-11-30-f4fce8\\state\\directory.json"
                        },
     "auditTrail":  {
                        "recordCount":  150,
                        "path":  "C:\\Users\\Sreenidhi\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\55bfcb98-1a81-460e-9759-d12ba1b0d88e\\02812373-138d-4a58-874b-33e46fa50871\\scratch-2026-11-30-f4fce8\\evidence\\audit-trail.jsonl",
                        "chainIntact":  true,
-                       "sha256":  "A4673D6A35CD54DAA63A08F37F015413EE3634B70D2B1753470A772C1E56B386"
+                       "sha256":  "CF52B4F6A696320AE39F0C525D31384CACE7C11B08DC026324F371394E56FF8C"
                    },
     "summary":  {
                     "criticalFindings":  1,
@@ -25,12 +25,12 @@
                 },
     "artifacts":  [
                       {
-                          "sha256":  "D04E65AC02CE3A0C56781CF7B9BCE3690874D1F5E2C03950AA8297E719C28E8C",
+                          "sha256":  "7A8321F36F446DA25ABD4ABDAA374C8B6A410713A8E28FB74D1689D8B10D241D",
                           "name":  "access-control-dashboard.html",
-                          "bytes":  24348
+                          "bytes":  25106
                       },
                       {
-                          "sha256":  "72A43D18E31A87809EBDAA87BFC207DDBD8A2BC571498F3DBD8E3F260BD05F9D",
+                          "sha256":  "FEC1ED5463A31B726867B7405626981505AADBD548047C2715A4134368A022AA",
                           "name":  "audit-trail-integrity.txt",
                           "bytes":  524
                       },
@@ -40,7 +40,7 @@
                           "bytes":  370
                       },
                       {
-                          "sha256":  "46561B3977587B1F290A5D4C061C9B3E3EE22F0D4B62B791AC211D1CA4C36223",
+                          "sha256":  "C06778AF505761564D64A04020B73785D606635B87F9FC09AF536532B12ED0C8",
                           "name":  "control-test-results.csv",
                           "bytes":  2811
                       },

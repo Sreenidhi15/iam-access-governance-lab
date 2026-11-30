@@ -136,7 +136,7 @@ jobs:
 
       # Standard library only by design, so there is nothing to install.
       - name: Syntax check
-        run: python -m py_compile src/python/generate_dashboard.py
+        run: python -m py_compile src/python/generate_dashboard.py src/python/render_terminal.py
 
       - name: Generate dashboard from the committed evidence pack
         run: |

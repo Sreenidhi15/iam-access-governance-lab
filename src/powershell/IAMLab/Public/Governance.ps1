@@ -757,7 +757,6 @@ function Invoke-IamContractorExpiryReview {
     [CmdletBinding()]
     param()
 
-    $config = Get-IamConfiguration
     $referenceDate = Get-IamReferenceDate
     $findings = New-Object System.Collections.Generic.List[object]
 

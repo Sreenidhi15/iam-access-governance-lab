@@ -53,6 +53,48 @@ hash chain intact.
 
 ---
 
+## Proof it runs
+
+Unedited output from the scripts in this repository. Every figure below is
+reproducible with `Invoke-LabDemo.ps1 -Reset`.
+
+### The end-to-end pipeline
+
+Builds the directory, runs the control tests, exercises joiner/mover/leaver,
+opens and closes a review campaign, then re-tests to show the delta.
+
+![End-to-end governance pipeline](docs/screenshots/01-demo-run.png)
+
+### A control test finding, in full
+
+One critical segregation of duties conflict with the specific entitlements on
+each side, the risk it creates, the compensating control, the remediation and
+the framework references — followed by leaver reconciliation and audit chain
+verification.
+
+![Control detail](docs/screenshots/04-control-detail.png)
+
+### Access control posture dashboard
+
+Generated from the evidence pack by `src/python/generate_dashboard.py`
+(standard library only — no `pip install`).
+
+![Access control posture dashboard](docs/screenshots/02-dashboard.png)
+
+### Evidence integrity and framework coverage
+
+Campaign results including the revoked-versus-executed comparison, the audit
+chain verification, and every ISO 27001, NIST and SOC 2 requirement traced to
+the control test that evidences it.
+
+![Evidence integrity and framework coverage](docs/screenshots/05-evidence-and-coverage.png)
+
+### Test suite
+
+![60 Pester tests passing](docs/screenshots/03-tests-passing.png)
+
+---
+
 ## How it works
 
 ### The organisation
@@ -124,9 +166,10 @@ config/         Lab configuration: provider, thresholds, review policy
 data/           HR feed, role catalog, entitlement catalog, SoD matrix, exceptions
                 seed/ holds the documented drift overlay
 docs/           Policy, procedures, evidence guide, hybrid build guide
+                screenshots/ holds the proof images above
 evidence/       Hash-chained audit trail and a committed sample evidence pack
 src/powershell/ IAMLab module (providers, lifecycle, governance, campaigns, reporting)
-src/python/     Dashboard generator (standard library only)
+src/python/     Dashboard generator and terminal renderer (standard library only)
 state/          Directory state and campaign records
 tests/          60 Pester tests
 ```

@@ -27,6 +27,7 @@ import csv
 import html
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -78,28 +79,68 @@ def esc(value) -> str:
 # Chart helpers: inline SVG, no JavaScript, no external assets.
 # --------------------------------------------------------------------------
 
+def split_label(label: str, limit: int = 22) -> list[str]:
+    """Break a CamelCase category name onto at most two lines.
+
+    Category names like UnownedServiceAccount are too long for a single-line
+    chart label and get visually clipped, which makes the chart unreadable
+    exactly where it matters. Splitting on the word boundaries the name already
+    has keeps it legible without inventing abbreviations.
+    """
+    if len(label) <= limit:
+        return [label]
+
+    words = re.findall(r"[A-Z]+(?![a-z])|[A-Z][a-z]*|[a-z]+|\d+|[^A-Za-z0-9]+", label) or [label]
+
+    lines, current = [], ""
+    for w in words:
+        if current and len(current) + len(w) > limit:
+            lines.append(current)
+            current = w
+        else:
+            current += w
+    if current:
+        lines.append(current)
+
+    if len(lines) > 2:
+        lines = [lines[0], lines[1][: limit - 1] + "…"]
+    return lines
+
+
 def bar_chart(data: list[tuple[str, int]], colors: dict[str, str] | None = None,
-              width: int = 420, bar_height: int = 26, gap: int = 8,
-              label_width: int = 128) -> str:
+              width: int = 460, bar_height: int = 26, gap: int = 10,
+              label_width: int = 168) -> str:
     if not data:
         return '<p class="empty">No data.</p>'
 
     peak = max((v for _, v in data), default=0) or 1
-    track = width - label_width - 56
-    height = len(data) * (bar_height + gap)
+    track = width - label_width - 52
+    rows = [(split_label(lbl), lbl, val) for lbl, val in data]
 
-    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" class="chart">']
-    for i, (label, value) in enumerate(data):
-        y = i * (bar_height + gap)
+    # Two-line labels need a taller row, or the text collides with the bar below.
+    heights = [max(bar_height, 15 * len(lines) + 8) for lines, _, _ in rows]
+    total = sum(h + gap for h in heights)
+
+    parts = [f'<svg viewBox="0 0 {width} {total}" role="img" class="chart">']
+    y = 0
+    for (lines, raw, value), row_h in zip(rows, heights):
         bar_w = max(2, int((value / peak) * track))
-        colour = (colors or {}).get(label, "#3d7a9e")
+        colour = (colors or {}).get(raw, "#3d7a9e")
+        bar_y = y + (row_h - bar_height) / 2
+
+        for n, line in enumerate(lines):
+            ty = y + row_h / 2 - (len(lines) - 1) * 7.5 + n * 15 + 4
+            parts.append(f'<text x="0" y="{ty:.0f}" class="bar-label">{esc(line)}</text>')
+
         parts.append(
-            f'<text x="0" y="{y + bar_height * 0.68:.0f}" class="bar-label">{esc(label)}</text>'
-            f'<rect x="{label_width}" y="{y}" width="{bar_w}" height="{bar_height}" '
-            f'rx="3" fill="{colour}"></rect>'
-            f'<text x="{label_width + bar_w + 8}" y="{y + bar_height * 0.68:.0f}" '
+            f'<rect x="{label_width}" y="{bar_y:.0f}" width="{bar_w}" '
+            f'height="{bar_height}" rx="3" fill="{colour}"><title>'
+            f'{esc(raw)}: {value}</title></rect>'
+            f'<text x="{label_width + bar_w + 8}" y="{bar_y + bar_height * 0.68:.0f}" '
             f'class="bar-value">{value}</text>'
         )
+        y += row_h + gap
+
     parts.append("</svg>")
     return "".join(parts)
 

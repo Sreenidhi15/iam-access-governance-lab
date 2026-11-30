@@ -168,7 +168,10 @@ function New-IamAdAccount {
     # A random initial password that is never returned, never logged and must be
     # changed at first logon. The service desk performs an identity-verified
     # reset to hand over access; the automation never transmits a credential.
-    $initialPassword = ConvertTo-SecureString -String ([System.Guid]::NewGuid().ToString() + '!Aa1') -AsPlainText -Force
+    #
+    # Built directly as a SecureString so a plaintext copy never exists in
+    # process memory. See Private/Credential.ps1.
+    $initialPassword = New-IamInitialPassword
 
     $params = @{
         Name                  = $Account.displayName

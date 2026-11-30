@@ -11,20 +11,52 @@ jobs:
   powershell:
     name: PowerShell tests and analysis
     runs-on: windows-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
 
+      # Windows PowerShell 5.1 deliberately, not pwsh 7. The module targets 5.1
+      # because that is what is present by default on a domain-joined Windows
+      # Server, and a governance tool that needs a newer shell installed first
+      # is a tool that does not get run.
       - name: Show PowerShell version
         shell: powershell
         run: $PSVersionTable | Format-List
 
+      # The GitHub Windows image already ships Pester 5 and PSScriptAnalyzer.
+      # Installing unconditionally costs 10+ minutes, because PowerShellGet 1.x
+      # on Windows PowerShell is extremely slow, so only install what is
+      # genuinely missing.
       - name: Install dependencies
         shell: powershell
+        timeout-minutes: 12
         run: |
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck -Scope CurrentUser
-          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          $ProgressPreference = 'SilentlyContinue'
+
+          $pester = Get-Module -ListAvailable -Name Pester |
+                      Where-Object { $_.Version -ge [version]'5.5.0' } |
+                      Sort-Object Version -Descending | Select-Object -First 1
+
+          if ($pester) {
+            Write-Host "Pester $($pester.Version) already present."
+          } else {
+            Write-Host 'Installing Pester...'
+            Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+            Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck `
+                           -Scope CurrentUser -AllowClobber -Confirm:$false
+          }
+
+          $analyzer = Get-Module -ListAvailable -Name PSScriptAnalyzer |
+                        Sort-Object Version -Descending | Select-Object -First 1
+
+          if ($analyzer) {
+            Write-Host "PSScriptAnalyzer $($analyzer.Version) already present."
+          } else {
+            Write-Host 'Installing PSScriptAnalyzer...'
+            Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+            Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser -Confirm:$false
+          }
 
       - name: PSScriptAnalyzer
         shell: powershell
@@ -93,6 +125,7 @@ jobs:
   python:
     name: Python dashboard
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -120,6 +153,7 @@ jobs:
   compliance:
     name: Compliance matrix is current
     runs-on: windows-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
